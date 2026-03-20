@@ -1,0 +1,513 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+@if (Context.Session.GetString("UserId") == null)
+{
+    <!-- Guest Landing Page -->
+    <div class="container-fluid px-4 py-4">
+        <!-- Welcome Banner -->
+        <div class="card welcome-banner mb-4">
+            <div class="card-body p-4 p-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-7">
+                        <span class="badge bg-white text-primary mb-3">Plataforma de atención médica</span>
+                        <h1 class="display-5 fw-bold text-white mb-3">Tu salud, nuestra prioridad</h1>
+                        <p class="text-white-50 mb-4 lead">Gestione citas, acceda a registros médicos y conéctese con profesionales de la salud, todo en una plataforma segura.</p>
+                        <div class="d-flex gap-3 flex-wrap">
+                            <a class="btn btn-light btn-lg px-4" asp-controller="Account" asp-action="Register">
+                                Empezar <i class="fas fa-arrow-right ms-2"></i>
+                            </a>
+                            <a class="btn btn-outline-light btn-lg px-4" asp-controller="Account" asp-action="Login">
+                                Iniciar sesión
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 d-none d-lg-flex justify-content-center align-items-center">
+                        <div class="hero-illustration-container">
+                            <!-- Main central element -->
+                            <div class="hero-main-icon">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            
+                            <!-- Floating medical icons -->
+                            <div class="floating-icon floating-1">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <div class="floating-icon floating-2">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                            <div class="floating-icon floating-3">
+                                <i class="fas fa-pills"></i>
+                            </div>
+                            <div class="floating-icon floating-4">
+                                <i class="fas fa-syringe"></i>
+                            </div>
+                            <div class="floating-icon floating-5">
+                                <i class="fas fa-notes-medical"></i>
+                            </div>
+                            <div class="floating-icon floating-6">
+                                <i class="fas fa-ambulance"></i>
+                            </div>
+                            
+                            <!-- Decorative shapes -->
+                            <div class="deco-circle deco-1"></div>
+                            <div class="deco-circle deco-2"></div>
+                            <div class="deco-circle deco-3"></div>
+                            <div class="deco-ring deco-4"></div>
+                            <div class="deco-ring deco-5"></div>
+                            
+                            <!-- Pulse rings -->
+                            <div class="pulse-ring pulse-1"></div>
+                            <div class="pulse-ring pulse-2"></div>
+                            <div class="pulse-ring pulse-3"></div>
+                            
+                            <!-- Dot pattern -->
+                            <div class="dot-pattern"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- How It Works Section -->
+        <div class="how-it-works-section mb-5">
+            <div class="text-center mb-5">
+                <span class="section-badge section-badge-success">
+                    <i class="fas fa-magic me-2"></i>Proceso simple
+                </span>
+                <h2 class="section-title">Cómo funciona</h2>
+                <p class="section-subtitle">Comience a utilizar nuestra plataforma en solo cuatro sencillos pasos</p>
+            </div>
+            
+            <div class="steps-container">
+                <div class="steps-line d-none d-lg-block"></div>
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="step-card-new">
+                            <div class="step-badge">Paso 1</div>
+                            <div class="step-icon-wrapper">
+                                <div class="step-icon-bg"></div>
+                                <div class="step-icon-new">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="step-pulse"></div>
+                            </div>
+                            <h5 class="step-title">Crear una cuenta</h5>
+                            <p class="step-desc">Regístrate en segundos con tu correo electrónico e información básica.</p>
+                            <div class="step-arrow d-none d-lg-flex">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="step-card-new step-2">
+                            <div class="step-badge">Paso 2</div>
+                            <div class="step-icon-wrapper">
+                                <div class="step-icon-bg"></div>
+                                <div class="step-icon-new">
+                                    <i class="fas fa-search-plus"></i>
+                                </div>
+                                <div class="step-pulse"></div>
+                            </div>
+                            <h5 class="step-title">Encontrar un doctor</h5>
+                            <p class="step-desc">Explore nuestro directorio de profesionales de la salud calificados.</p>
+                            <div class="step-arrow d-none d-lg-flex">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="step-card-new step-3">
+                            <div class="step-badge">Paso 3</div>
+                            <div class="step-icon-wrapper">
+                                <div class="step-icon-bg"></div>
+                                <div class="step-icon-new">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <div class="step-pulse"></div>
+                            </div>
+                            <h5 class="step-title">Agendar cita</h5>
+                            <p class="step-desc">Seleccione un horario conveniente y agende al instante.</p>
+                            <div class="step-arrow d-none d-lg-flex">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="step-card-new step-4">
+                            <div class="step-badge step-badge-final">Paso final</div>
+                            <div class="step-icon-wrapper">
+                                <div class="step-icon-bg"></div>
+                                <div class="step-icon-new">
+                                    <i class="fas fa-heart"></i>
+                                </div>
+                                <div class="step-pulse"></div>
+                            </div>
+                            <h5 class="step-title">Obtenga atención</h5>
+                            <p class="step-desc">Visita a tu médico y recibe atención médica de calidad.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Our Services Section -->
+        <div class="services-section mb-5">
+            <div class="text-center mb-5">
+                <span class="section-badge section-badge-info">
+                    <i class="fas fa-hand-holding-medical me-2"></i>Lo que ofrecemos
+                </span>
+                <h2 class="section-title">Nuestros servicios</h2>
+                <p class="section-subtitle">Soluciones integrales de salud diseñadas para su bienestar</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="service-card-new">
+                        <div class="service-icon-wrapper">
+                            <div class="service-icon-ring"></div>
+                            <div class="service-icon">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                        </div>
+                        <div class="service-content">
+                            <h5 class="service-title">Chequeo general</h5>
+                            <p class="service-desc">Evaluaciones de salud integrales para monitorear su bienestar general.</p>
+                            <ul class="service-list">
+                                <li>
+                                    <span class="service-check"><i class="fas fa-check"></i></span>
+                                    Examen de cuerpo completo
+                                </li>
+                                <li>
+                                    <span class="service-check"><i class="fas fa-check"></i></span>
+                                    Monitoreo de signos vitales
+                                </li>
+                                <li>
+                                    <span class="service-check"><i class="fas fa-check"></i></span>
+                                    Consulta de salud
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="service-hover-effect"></div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="service-card-new service-purple">
+                        <div class="service-icon-wrapper">
+                            <div class="service-icon-ring"></div>
+                            <div class="service-icon">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                        </div>
+                        <div class="service-content">
+                            <h5 class="service-title">Consulta con un especialista</h5>
+                            <p class="service-desc">Acceso a especialistas expertos para problemas de salud específicos.</p>
+                            <ul class="service-list">
+                                <li>
+                                    <span class="service-check"><i class="fas fa-check"></i></span>
+                                    Expertos en cardiología
+                                </li>
+                                <li>
+                                    <span class="service-check"><i class="fas fa-check"></i></span>
+                                    Especialistas en neurología
+                                </li>
+                                <li>
+                                    <span class="service-check"><i class="fas fa-check"></i></span>
+                                    Atención dermatológica
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="service-hover-effect"></div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="service-card-new service-orange">
+                        <div class="service-icon-wrapper">
+                            <div class="service-icon-ring"></div>
+                            <div class="service-icon">
+                                <i class="fas fa-microscope"></i>
+                            </div>
+                        </div>
+                        <div class="service-content">
+                            <h5 class="service-title">Laboratorio y diagnóstico</h5>
+                            <p class="service-desc">Pruebas de diagnóstico integrales con resultados precisos.</p>
+                            <ul class="service-list">
+                                <li>
+                                    <span class="service-check"><i class="fas fa-check"></i></span>
+                                    Análisis y análisis de sangre
+                                </li>
+                                <li>
+                                    <span class="service-check"><i class="fas fa-check"></i></span>
+                                    Imágenes avanzadas
+                                </li>
+                                <li>
+                                    <span class="service-check"><i class="fas fa-check"></i></span>
+                                    Informes digitales
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="service-hover-effect"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Why Choose Us Section -->
+        <div class="why-choose-section mb-5">
+            <div class="text-center mb-5">
+                <span class="section-badge section-badge-primary">
+                    <i class="fas fa-award me-2"></i>¿Por qué elegirnos?
+                </span>
+                <h2 class="section-title">La plataforma de atención médica en la que puede confiar</h2>
+                <p class="section-subtitle">Experimente la gestión moderna de la atención médica con funciones diseñadas para usted</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card-new">
+                        <div class="feature-icon-wrapper">
+                            <div class="feature-icon-new feature-cyan">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                            <div class="feature-glow"></div>
+                        </div>
+                        <h5 class="feature-title">Doctores expertos</h5>
+                        <p class="feature-desc">Acceda a profesionales de la salud calificados en diversas especializaciones para recibir atención personalizada.</p>
+                        <div class="feature-link">
+                            <span>Explorar médicos</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card-new">
+                        <div class="feature-icon-wrapper">
+                            <div class="feature-icon-new feature-green">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="feature-glow"></div>
+                        </div>
+                        <h5 class="feature-title">Programación fácil</h5>
+                        <p class="feature-desc">Agende, reprograme o cancele citas con solo unos pocos clics desde cualquier dispositivo.</p>
+                        <div class="feature-link">
+                            <span>Agendar ahora</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card-new">
+                        <div class="feature-icon-wrapper">
+                            <div class="feature-icon-new feature-purple">
+                                <i class="fas fa-file-medical-alt"></i>
+                            </div>
+                            <div class="feature-glow"></div>
+                        </div>
+                        <h5 class="feature-title">Registros digitales</h5>
+                        <p class="feature-desc">Almacene y acceda de forma segura a su historial médico completo en cualquier momento y en cualquier lugar.</p>
+                        <div class="feature-link">
+                            <span>Ver registros</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card-new">
+                        <div class="feature-icon-wrapper">
+                            <div class="feature-icon-new feature-orange">
+                                <i class="fas fa-prescription-bottle-alt"></i>
+                            </div>
+                            <div class="feature-glow"></div>
+                        </div>
+                        <h5 class="feature-title">Recetas electrónicas</h5>
+                        <p class="feature-desc">Vea y administre sus recetas digitalmente en un lugar conveniente.</p>
+                        <div class="feature-link">
+                            <span>Mis recetas</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card-new">
+                        <div class="feature-icon-wrapper">
+                            <div class="feature-icon-new feature-red">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="feature-glow"></div>
+                        </div>
+                        <h5 class="feature-title">Seguro y privado</h5>
+                        <p class="feature-desc">Sus datos de salud están protegidos con encriptación y seguridad de nivel empresarial.</p>
+                        <div class="feature-link">
+                            <span>Más información</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card-new">
+                        <div class="feature-icon-wrapper">
+                            <div class="feature-icon-new feature-blue">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="feature-glow"></div>
+                        </div>
+                        <h5 class="feature-title">Acceso 24/7</h5>
+                        <p class="feature-desc">Acceda a su información sanitaria en cualquier momento y lugar que la necesite.</p>
+                        <div class="feature-link">
+                            <span>Empezar</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="faq-section mb-5">
+            <div class="text-center mb-5">
+                <span class="section-badge section-badge-warning">
+                    <i class="fas fa-lightbulb me-2"></i>¿Tienes preguntas?
+                </span>
+                <h2 class="section-title">Preguntas frecuentes</h2>
+                <p class="section-subtitle">Encuentre respuestas a preguntas frecuentes sobre nuestra plataforma de atención médica</p>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="faq-list">
+                        <div class="faq-item" data-aos="fade-up">
+                            <div class="faq-icon">
+                                <i class="fas fa-calendar-plus"></i>
+                            </div>
+                            <div class="faq-content">
+                                <button class="faq-question" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true">
+                                    <span>¿Cómo reservo una cita?</span>
+                                    <i class="fas fa-chevron-down faq-arrow"></i>
+                                </button>
+                                <div id="faq1" class="collapse show">
+                                    <div class="faq-answer">
+                                        Simplemente crea una cuenta, explora nuestra lista de médicos, selecciona a tu profesional de la salud preferido, elige un horario disponible y confirma tu cita. Recibirás un correo electrónico de confirmación con todos los detalles.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-icon faq-icon-green">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="faq-content">
+                                <button class="faq-question collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false">
+                                    <span>¿Están seguros mis datos médicos?</span>
+                                    <i class="fas fa-chevron-down faq-arrow"></i>
+                                </button>
+                                <div id="faq2" class="collapse">
+                                    <div class="faq-answer">
+                                        ¡Sí, por supuesto! Utilizamos cifrado de nivel empresarial y seguimos estrictos estándares de protección de datos médicos. Su información médica personal nunca se comparte sin su consentimiento explícito.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-icon faq-icon-orange">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="faq-content">
+                                <button class="faq-question collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false">
+                                    <span>¿Puedo reprogramar o cancelar una cita?</span>
+                                    <i class="fas fa-chevron-down faq-arrow"></i>
+                                </button>
+                                <div id="faq3" class="collapse">
+                                    <div class="faq-answer">
+                                        Sí, puede reprogramar o cancelar citas fácilmente desde su panel de control. Recomendamos hacerlo con al menos 24 horas de anticipación para que otros pacientes puedan reservar su cita.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-icon faq-icon-purple">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
+                            <div class="faq-content">
+                                <button class="faq-question collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false">
+                                    <span>¿Cómo puedo acceder a mi historial médico?</span>
+                                    <i class="fas fa-chevron-down faq-arrow"></i>
+                                </button>
+                                <div id="faq4" class="collapse">
+                                    <div class="faq-answer">
+                                        Después de iniciar sesión, diríjase a la sección "Historial Médico" en su panel de control. Puede ver, descargar y compartir su historial médico con profesionales de la salud según sea necesario.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="cta-section-new">
+            <div class="cta-bg-shapes">
+                <div class="cta-shape cta-shape-1"></div>
+                <div class="cta-shape cta-shape-2"></div>
+                <div class="cta-shape cta-shape-3"></div>
+            </div>
+            <div class="cta-floating-icons">
+                <div class="cta-float-icon cta-float-1"><i class="fas fa-heartbeat"></i></div>
+                <div class="cta-float-icon cta-float-2"><i class="fas fa-plus"></i></div>
+                <div class="cta-float-icon cta-float-3"><i class="fas fa-star"></i></div>
+                <div class="cta-float-icon cta-float-4"><i class="fas fa-shield-alt"></i></div>
+            </div>
+            <div class="cta-content">
+                <div class="cta-icon-main">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <h2 class="cta-title">¿Estás listo para tomar el control de tu salud?</h2>
+                <p class="cta-description">Únase a miles de pacientes que confían en nuestra plataforma para sus necesidades de salud. ¡Comience su camino hacia el bienestar hoy mismo!</p>
+                <div class="cta-buttons">
+                    <a class="cta-btn-primary" asp-controller="Account" asp-action="Register">
+                        <i class="fas fa-user-plus me-2"></i>Crear una cuenta gratuita
+                        <span class="btn-shine"></span>
+                    </a>
+                    <a class="cta-btn-secondary" asp-controller="Account" asp-action="Login">
+                        <i class="fas fa-sign-in-alt me-2"></i>Iniciar sesión
+                    </a>
+                </div>
+                <div class="cta-features">
+                    <div class="cta-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Libre para siempre</span>
+                    </div>
+                    <div class="cta-feature">
+                        <i class="fas fa-lock"></i>
+                        <span>100% seguro</span>
+                    </div>
+                    <div class="cta-feature">
+                        <i class="fas fa-bolt"></i>
+                        <span>Acceso instantáneo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Redirect logged in users to their specific dashboard -->
+    var role = Context.Session.GetString("Role");
+    if (role == "Admin")
+    {
+        Context.Response.Redirect("/Home/AdminDashboard");
+    }
+    else if (role == "Doctor")
+    {
+        Context.Response.Redirect("/Home/DoctorDashboard");
+    }
+    else if (role == "Patient")
+    {
+        Context.Response.Redirect("/Home/PatientDashboard");
+    }
+}

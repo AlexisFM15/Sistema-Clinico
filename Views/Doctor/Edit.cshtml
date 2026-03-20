@@ -1,0 +1,77 @@
+@model HealthcareSystem.Models.Doctor
+@{
+    ViewData["Title"] = "Edit Doctor Profile";
+    var role = Context.Session.GetString("Role");
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0"><i class="bi bi-pencil me-2"></i>Editar perfil de doctor</h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="UserId" />
+                    <input type="hidden" asp-for="CreatedAt" />
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="form-label">Primer Nombre *</label>
+                            <input asp-for="FirstName" class="form-control" required />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="form-label">Apellido *</label>
+                            <input asp-for="LastName" class="form-control" required />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Specialization" class="form-label">Especialización *</label>
+                            <select asp-for="Specialization" class="form-select" required>
+                                <option value="">Seleccionar especialización</option>
+                                <option value="General Practice">Medicina general</option>
+                                <option value="Cardiology">Cardiología</option>
+                                <option value="Dermatology">Dermatología</option>
+                                <option value="Endocrinology">Endocrinología</option>
+                                <option value="Gastroenterology">Gastroenterología</option>
+                                <option value="Neurology">Neurología</option>
+                                <option value="Oncology">Oncología</option>
+                                <option value="Orthopedics">Ortopedía</option>
+                                <option value="Pediatrics">Pediatría</option>
+                                <option value="Psychiatry">Psiquiatría</option>
+                                <option value="Radiology">Radiología</option>
+                                <option value="Surgery">Cirugía</option>
+                                <option value="Urology">Urología</option>
+                            </select>
+                            <span asp-validation-for="Specialization" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label">Teléfono</label>
+                            <input asp-for="Phone" class="form-control" placeholder="+1809 675 8976" />
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Volver al perfil
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-circle me-2"></i>Volver al perfil
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

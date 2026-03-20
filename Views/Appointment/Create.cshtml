@@ -1,0 +1,432 @@
+@model HealthcareSystem.Models.AppointmentPaymentVM
+@{
+    ViewData["Title"] = "Book Appointment";
+    var role = Context.Session.GetString("Role");
+    var isPatient = role == "Patient";
+}
+
+<div class="container-fluid px-4 py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Page Header -->
+            <div class="d-flex align-items-center mb-4">
+                @if (isPatient)
+                {
+                    <a asp-controller="Home" asp-action="PatientDashboard" class="btn btn-ghost me-3">
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                }
+                else
+                {
+                    <a asp-action="Index" class="btn btn-ghost me-3">
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                }
+                <div>
+                    <h1 class="page-title mb-0">Agendar cita</h1>
+                    <p class="page-subtitle mb-0">Programe una nueva cita con un médico</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.Error
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post" id="appointmentForm">
+                        @Html.AntiForgeryToken()
+
+                        @if (!isPatient)
+                        {
+                            <!-- Patient Selection (Admin only) -->
+                            <div class="mb-4">
+                                <h6 class="text-muted mb-3 d-flex align-items-center">
+                                    <span class="badge bg-primary me-2">1</span> Selecciona paciente
+                                </h6>
+                                
+                                <div class="mb-3">
+                                    <label asp-for="PatientId" class="form-label">Paciente *</label>
+                                    <select asp-for="PatientId" class="form-select" required>
+                                        <option value="">Elige un paciente...</option>
+                                        @if (ViewBag.Patients != null)
+                                        {
+                                            @foreach (var patient in (IEnumerable<HealthcareSystem.Models.Patient>)ViewBag.Patients)
+                                            {
+                                                <option value="@patient.Id">@patient.FirstName @patient.LastName (@patient.User?.Email)</option>
+                                            }
+                                        }
+                                    </select>
+                                    <span asp-validation-for="PatientId" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <hr class="my-4">
+                        }
+
+                        <!-- Doctor Selection -->
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-3 d-flex align-items-center">
+                                <span class="badge bg-primary me-2">@(isPatient ? "1" : "2")</span> Seleccionar doctor
+                            </h6>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Filtrar por especialización</label>
+                                    <select class="form-select" id="specializationFilter">
+                                        <option value="">Todas las especializaciones</option>
+                                        @if (ViewBag.Doctors != null)
+                                        {
+                                            var specializations = ((IEnumerable<HealthcareSystem.Models.Doctor>)ViewBag.Doctors)
+                                                .Select(d => d.Specialization).Distinct().OrderBy(s => s);
+                                            foreach (var spec in specializations)
+                                            {
+                                                <option value="@spec">@spec</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="DoctorId" class="form-label">Doctor *</label>
+                                    <select asp-for="DoctorId" class="form-select" id="doctorSelect" required>
+                                        <option value="">Elige un doctor ...</option>
+                                        @if (ViewBag.Doctors != null)
+                                        {
+                                            @foreach (var doctor in (IEnumerable<HealthcareSystem.Models.Doctor>)ViewBag.Doctors)
+                                            {
+                                                <option value="@doctor.Id" data-specialization="@doctor.Specialization" data-fee="@doctor.ConsultationFee.ToString("F2")">
+                                                    Dr. @doctor.FirstName @doctor.LastName - @doctor.Specialization ($@doctor.ConsultationFee.ToString("F2"))
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                    <span asp-validation-for="DoctorId" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div id="doctorInfo" class="d-none mb-3">
+                                <div class="info-card">
+                                    <div class="info-icon" style="background: #D1FAE5; color: #059669;">
+                                        <i class="fas fa-user-md"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0" id="selectedDoctorName"></h6>
+                                        <p id="selectedSpecialization"></p>
+                                    </div>
+                                    <div>
+                                        <span class="badge bg-success">$<span id="selectedFee"></span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Appointment Details -->
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-3 d-flex align-items-center">
+                                <span class="badge bg-primary me-2">@(isPatient ? "2" : "3")</span> Detalles de cita
+                            </h6>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Fecha de cita *</label>
+                                    <input type="date" class="form-control" id="appointmentDate"
+                                           min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Hora de la cita *</label>
+                                    <select class="form-select" id="appointmentTime" required>
+                                        <option value="">Elige una hora...</option>
+                                        <option value="09:00">09:00 AM</option>
+                                        <option value="09:30">09:30 AM</option>
+                                        <option value="10:00">10:00 AM</option>
+                                        <option value="10:30">10:30 AM</option>
+                                        <option value="11:00">11:00 AM</option>
+                                        <option value="11:30">11:30 AM</option>
+                                        <option value="14:00">02:00 PM</option>
+                                        <option value="14:30">02:30 PM</option>
+                                        <option value="15:00">03:00 PM</option>
+                                        <option value="15:30">03:30 PM</option>
+                                        <option value="16:00">04:00 PM</option>
+                                        <option value="16:30">04:30 PM</option>
+                                        <option value="17:00">05:00 PM</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Hidden field for combined datetime -->
+                            <input type="hidden" name="AppointmentDate" id="combinedDateTime" />
+
+                            <div class="mb-3">
+                                <label asp-for="Reason" class="form-label">Motivo de la visita *</label>
+                                <textarea asp-for="Reason" class="form-control" rows="3" 
+                                          placeholder="p. ej., chequeo regular, fiebre, consulta" required></textarea>
+                                <span asp-validation-for="Reason" class="text-danger small"></span>
+                                <div class="form-text">Esta información ayuda al médico a prepararse para su visita.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Notes" class="form-label">Notas adicionales</label>
+                                <textarea asp-for="Notes" class="form-control" rows="2" 
+                                          placeholder="Alergias, medicamentos actuales, etc."></textarea>
+                                <span asp-validation-for="Notes" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        @if (isPatient)
+                        {
+                            <div id="paymentSection" class="d-none">
+                                <div class="mb-4">
+                                    <h6 class="text-muted mb-3 d-flex align-items-center">
+                                        <span class="badge bg-primary me-2">3</span> Datos de la tarjeta
+                                    </h6>
+
+                                    <div class="card border-0 bg-light mb-3">
+                                        <div class="card-body py-3">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <div class="fw-semibold">Monto a pagar</div>
+                                                    <div class="text-muted small">Costo de consulta del doctor seleccionado</div>
+                                                </div>
+                                                <span class="badge bg-success fs-6 px-3 py-2">
+                                                    RD$ <span id="paymentAmount">0.00</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-12">
+                                            <label asp-for="CardHolderName" class="form-label">Nombre del titular *</label>
+                                            <input asp-for="CardHolderName" class="form-control" placeholder="Como aparece en la tarjeta" />
+                                            <span asp-validation-for="CardHolderName" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <label asp-for="CardNumber" class="form-label">Número de tarjeta *</label>
+                                            <input asp-for="CardNumber" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" />
+                                            <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label asp-for="ExpiryDate" class="form-label">Fecha de expiración *</label>
+                                            <input asp-for="ExpiryDate" class="form-control" placeholder="MM/AA" maxlength="5" />
+                                            <span asp-validation-for="ExpiryDate" class="text-danger small"></span>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label asp-for="CVV" class="form-label">CVV *</label>
+                                            <input asp-for="CVV" class="form-control" placeholder="123" maxlength="4" />
+                                            <span asp-validation-for="CVV" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+
+                                    <input asp-for="ConsultationFee" type="hidden" id="consultationFeeHidden" />
+                                </div>
+
+                                <hr class="my-4">
+                            </div>
+                        }
+
+                       <div class="d-flex justify-content-end gap-2">
+    @if (isPatient)
+    {
+        <a asp-controller="Home" asp-action="PatientDashboard" class="btn btn-ghost">
+            Cancelar
+        </a>
+
+        <button type="button" id="showPaymentBtn" class="btn btn-primary">
+            <i class="fas fa-calendar-check me-1"></i> Agendar cita
+        </button>
+
+        <button type="button" id="backToFormBtn" class="btn btn-outline-secondary d-none">
+            <i class="fas fa-arrow-left me-1"></i> Volver
+        </button>
+
+        <button type="submit" id="confirmAppointmentBtn" class="btn btn-primary d-none">
+            <i class="fas fa-credit-card me-1"></i> Aceptar y agendar cita
+        </button>
+    }
+    else
+    {
+        <a asp-action="Index" class="btn btn-ghost">
+            Cancelar
+        </a>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-calendar-check me-1"></i> Agendar cita
+        </button>
+    }
+</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const specializationFilter = document.getElementById('specializationFilter');
+        const doctorSelect = document.getElementById('doctorSelect');
+        const doctorInfo = document.getElementById('doctorInfo');
+        const appointmentDate = document.getElementById('appointmentDate');
+        const appointmentTime = document.getElementById('appointmentTime');
+        const combinedDateTime = document.getElementById('combinedDateTime');
+        const form = document.getElementById('appointmentForm');
+      
+
+        const isPatient = @Html.Raw(isPatient.ToString().ToLower());
+
+        const showPaymentBtn = document.getElementById('showPaymentBtn');
+        const backToFormBtn = document.getElementById('backToFormBtn');
+        const confirmAppointmentBtn = document.getElementById('confirmAppointmentBtn');
+        const paymentSection = document.getElementById('paymentSection');
+        const paymentAmount = document.getElementById('paymentAmount');
+        const consultationFeeHidden = document.getElementById('consultationFeeHidden');
+        const cardNumberInput = document.getElementById('CardNumber');
+        const expiryDateInput = document.getElementById('ExpiryDate');
+
+        specializationFilter.addEventListener('change', function() {
+            const selectedSpec = this.value;
+            const options = doctorSelect.querySelectorAll('option');
+
+            options.forEach(option => {
+                if (option.value === '') {
+                    option.style.display = '';
+                    return;
+                }
+
+                const spec = option.dataset.specialization;
+                if (!selectedSpec || spec === selectedSpec) {
+                    option.style.display = '';
+                } else {
+                    option.style.display = 'none';
+                }
+            });
+
+            doctorSelect.value = '';
+            doctorInfo.classList.add('d-none');
+
+            if (paymentAmount) paymentAmount.textContent = '0.00';
+            if (consultationFeeHidden) consultationFeeHidden.value = '';
+        });
+
+        doctorSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+
+            if (this.value) {
+                document.getElementById('selectedDoctorName').textContent = selectedOption.text.split(' - ')[0];
+                document.getElementById('selectedSpecialization').textContent = selectedOption.dataset.specialization;
+                document.getElementById('selectedFee').textContent = selectedOption.dataset.fee;
+                doctorInfo.classList.remove('d-none');
+
+                if (paymentAmount) paymentAmount.textContent = selectedOption.dataset.fee;
+                if (consultationFeeHidden) consultationFeeHidden.value = selectedOption.dataset.fee;
+            } else {
+                doctorInfo.classList.add('d-none');
+
+                if (paymentAmount) paymentAmount.textContent = '0.00';
+                if (consultationFeeHidden) consultationFeeHidden.value = '';
+            }
+        });
+
+        function prepareDateTime() {
+            const date = appointmentDate.value;
+            const time = appointmentTime.value;
+
+            if (date && time) {
+                combinedDateTime.value = date + 'T' + time;
+                return true;
+            }
+
+            return false;
+        }
+
+        if (isPatient && showPaymentBtn) {
+            showPaymentBtn.addEventListener('click', function() {
+                const reason = document.getElementById('Reason').value.trim();
+
+                if (!doctorSelect.value || !appointmentDate.value || !appointmentTime.value || !reason) {
+                    alert('Complete primero todos los datos de la cita.');
+                    return;
+                }
+
+                if (!prepareDateTime()) {
+                    alert('Seleccione la fecha y la hora de la cita.');
+                    return;
+                }
+
+                paymentSection.classList.remove('d-none');
+                showPaymentBtn.classList.add('d-none');
+                confirmAppointmentBtn.classList.remove('d-none');
+                backToFormBtn.classList.remove('d-none');
+
+                paymentSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            backToFormBtn.addEventListener('click', function() {
+                paymentSection.classList.add('d-none');
+                showPaymentBtn.classList.remove('d-none');
+                confirmAppointmentBtn.classList.add('d-none');
+                backToFormBtn.classList.add('d-none');
+            });
+        }
+
+        form.addEventListener('submit', function(e) {
+            if (!prepareDateTime()) {
+                e.preventDefault();
+                alert('Por favor, seleccione la fecha y la hora para la cita.');
+                return;
+            }
+
+            if (isPatient) {
+                const paymentVisible = paymentSection && !paymentSection.classList.contains('d-none');
+
+                if (!paymentVisible) {
+                    e.preventDefault();
+                    return;
+                }
+            }
+        });
+        if (cardNumberInput) {
+    cardNumberInput.addEventListener('input', function () {
+        let value = this.value.replace(/\D/g, '').substring(0, 16);
+        value = value.replace(/(.{4})/g, '$1 ').trim();
+        this.value = value;
+    });
+}
+
+if (expiryDateInput) {
+    expiryDateInput.addEventListener('input', function () {
+        let value = this.value.replace(/\D/g, '').substring(0, 4);
+
+        if (value.length >= 3) {
+            value = value.substring(0, 2) + '/' + value.substring(2);
+        }
+
+        this.value = value;
+    });
+}
+const cvvInput = document.getElementById('CVV');
+
+if (cvvInput) {
+    cvvInput.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').substring(0, 4);
+    });
+}
+        const urlParams = new URLSearchParams(window.location.search);
+        const doctorId = urlParams.get('doctorId');
+        if (doctorId) {
+            doctorSelect.value = doctorId;
+            doctorSelect.dispatchEvent(new Event('change'));
+        }
+    });
+</script>
+}

@@ -1,0 +1,229 @@
+@model IEnumerable<HealthcareSystem.Models.Doctor>
+@{
+    ViewData["Title"] = "Our Doctors";
+    var role = Context.Session.GetString("Role");
+    var isAdmin = role == "Admin";
+}
+
+<div class="container-fluid px-4 py-4">
+    <!-- Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+        <div class="mb-3 mb-md-0">
+            <h1 class="page-title mb-1">Nuestros doctores</h1>
+            <p class="page-subtitle mb-0">Explore nuestros profesionales de la salud calificados</p>
+        </div>
+        @if (isAdmin)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-user-md me-1"></i> Agregar doctor
+            </a>
+        }
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card mb-4">
+        <div class="card-body py-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-4 col-lg-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Buscar doctores...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="specializationFilter">
+                        <option value="">Todas las especializaciones</option>
+                        @{
+                            var specializations = Model?.Select(d => d.Specialization).Distinct().OrderBy(s => s).ToList() ?? new List<string>();
+                        }
+                        @foreach (var spec in specializations)
+                        {
+                            <option value="@spec">@spec</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctors Grid -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-3" id="doctorsGrid">
+            @foreach (var doctor in Model)
+            {
+                <div class="col-xl-3 col-lg-4 col-md-6 doctor-card" data-specialization="@doctor.Specialization">
+                    <div class="card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="avatar avatar-lg mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.25rem; background: #D1FAE5; color: #059669;">
+                                @doctor.FirstName?.Substring(0, 1)@doctor.LastName?.Substring(0, 1)
+                            </div>
+                            <h5 class="card-title mb-1 fw-semibold">Dr. @doctor.FirstName @doctor.LastName</h5>
+                            <span class="badge bg-info mb-3">@doctor.Specialization</span>
+                            
+                            <div class="text-start border-top pt-3">
+                                <p class="mb-2 small">
+                                    <i class="fas fa-envelope text-muted me-2" style="width: 16px;"></i>
+                                    <span class="text-muted">@doctor.Email</span>
+                                </p>
+                                <p class="mb-2 small">
+                                    <i class="fas fa-phone text-muted me-2" style="width: 16px;"></i>
+                                    <span class="text-muted">@(doctor.Phone ?? "—")</span>
+                                </p>
+                                <p class="mb-0 small">
+                                    <i class="fas fa-dollar-sign text-muted me-2" style="width: 16px;"></i>
+                                    <span class="fw-semibold">$@doctor.ConsultationFee.ToString("F2")</span>
+                                    <span class="text-muted">/ visit</span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-top p-3">
+                            <div class="d-grid gap-2">
+                                @if (role == "Patient")
+                                {
+                                    <a asp-controller="Appointment" asp-action="Create" asp-route-doctorId="@doctor.Id" 
+                                       class="btn btn-primary btn-sm">
+                                        <i class="fas fa-calendar-plus me-1"></i> Agendar cita
+                                    </a>
+                                }
+                                <a asp-action="Details" asp-route-id="@doctor.Id" class="btn btn-ghost btn-sm">
+                                    <i class="fas fa-eye me-1"></i> Ver perfil
+                                </a>
+                                @if (Context.Session.GetString("Role") == "Admin")
+                                {
+                                    <button type="button"
+                                            class="btn btn-sm btn-ghost text-danger open-delete-doctor-modal"
+                                            title="Eliminar"
+                                            data-id="@doctor.Id"
+                                            data-name="Dr. @doctor.FirstName @doctor.LastName">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="text-center text-muted mt-4">
+            <span id="doctorCount" class="small">Mostrando @Model.Count() doctores</span>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body">
+                <div class="empty-state py-5">
+                    <i class="fas fa-user-md"></i>
+                    <h5>No se encontraron médicos</h5>
+                    <p>Aún no hay médicos registrados en el sistema.</p>
+                    @if (isAdmin)
+                    {
+                        <a asp-action="Create" class="btn btn-primary">
+                            <i class="fas fa-user-md me-1"></i> Agregar primer doctor
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div class="modal fade" id="deleteDoctorModal" tabindex="-1" aria-labelledby="deleteDoctorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="avatar" style="background: #FEE2E2; color: #DC2626;">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0" id="deleteDoctorModalLabel">Eliminar doctor</h5>
+                        <small class="text-muted">Esta acción no se puede deshacer</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p class="mb-2 text-secondary">
+                    ¿Seguro que deseas eliminar a este doctor?
+                </p>
+                <div class="card bg-light border-0">
+                    <div class="card-body py-3">
+                        <div class="fw-semibold" id="deleteDoctorName">Doctor</div>
+                        <div class="text-muted small">Se eliminará del sistema junto con su usuario asociado.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+
+                <form id="deleteDoctorForm" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-1"></i>Eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const specializationFilter = document.getElementById('specializationFilter');
+            const doctorCards = document.querySelectorAll('.doctor-card');
+
+            function filterDoctors() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const specialization = specializationFilter.value;
+                let visibleCount = 0;
+
+                doctorCards.forEach(card => {
+                    const text = card.textContent.toLowerCase();
+                    const cardSpecialization = card.dataset.specialization;
+
+                    const matchesSearch = text.includes(searchTerm);
+                    const matchesSpecialization = !specialization || cardSpecialization === specialization;
+
+                    if (matchesSearch && matchesSpecialization) {
+                        card.style.display = '';
+                        visibleCount++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                document.getElementById('doctorCount').textContent = `Showing ${visibleCount} doctors`;
+            }
+
+            searchInput.addEventListener('input', filterDoctors);
+            specializationFilter.addEventListener('change', filterDoctors);
+        });
+            document.addEventListener('DOMContentLoaded', function () {
+            const deleteDoctorModalElement = document.getElementById('deleteDoctorModal');
+            if (!deleteDoctorModalElement) return;
+
+            const deleteDoctorModal = new bootstrap.Modal(deleteDoctorModalElement);
+            const deleteDoctorForm = document.getElementById('deleteDoctorForm');
+            const deleteDoctorName = document.getElementById('deleteDoctorName');
+
+            document.querySelectorAll('.open-delete-doctor-modal').forEach(button => {
+                button.addEventListener('click', function () {
+                    const doctorId = this.getAttribute('data-id');
+                    const doctorName = this.getAttribute('data-name');
+
+                    deleteDoctorName.textContent = doctorName;
+                    deleteDoctorForm.action = '/Doctor/Delete/' + doctorId;
+
+                    deleteDoctorModal.show();
+                });
+            });
+        });
+    </script>
+}
